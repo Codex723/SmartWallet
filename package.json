@@ -1,0 +1,16 @@
+{
+  "name": "soroban-smart-wallet-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo for the Soroban Smart Wallet SDK",
+  "workspaces": ["packages/*", "examples/*"],
+  "scripts": {
+    "build": "npm run build -w packages/sdk",
+    "test": "npm run test -w packages/sdk",
+    "lint": "npm run lint -w packages/sdk",
+    "typecheck": "npm run typecheck -w packages/sdk"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
