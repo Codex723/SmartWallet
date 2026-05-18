@@ -96,26 +96,6 @@ soroban-smart-wallet-sdk/
 
 ---
 
-## 🗺️ Roadmap & Open Issues
-
-This project participates in **[Drips Wave](https://drips.network/wave)** — a monthly open-source bounty program. Contributions are rewarded!
-
-### 🟢 Good First Issues
-- [ ] Add TypeScript type definitions for wallet auth methods ([#1](https://github.com/your-org/soroban-smart-wallet-sdk/issues/1))
-- [ ] Write unit tests for `PasskeyCredential` type guards
-- [ ] Add JSDoc comments to all exported SDK functions
-
-### 🟡 Medium Issues
-- [ ] Implement passkey login flow using Soroban contract calls ([#2](https://github.com/your-org/soroban-smart-wallet-sdk/issues/2))
-- [ ] Add Freighter wallet adapter
-- [ ] Build testnet deployment scripts
-
-### 🔴 Hard Issues
-- [ ] Build key recovery module with social sign-in (Google OAuth) ([#3](https://github.com/your-org/soroban-smart-wallet-sdk/issues/3))
-- [ ] Implement guardian-based social recovery
-- [ ] Add zero-knowledge proof support for private key operations
-
----
 
 ## 🤝 Contributing
 
