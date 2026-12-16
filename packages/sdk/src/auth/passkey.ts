@@ -155,7 +155,7 @@ async function createWebAuthnCredential(
   const userId = new TextEncoder().encode(options.username);
 
   const publicKeyOptions: PublicKeyCredentialCreationOptions = {
-    challenge,
+    challenge: new Uint8Array(challenge),
     rp: { id: rpId, name: rpName },
     user: {
       id: userId,
@@ -197,7 +197,7 @@ async function createWebAuthnCredential(
     publicKey: publicKey ? bufferToBase64url(publicKey) : '',
     authenticatorAttachment:
       (rawCredential.authenticatorAttachment as 'platform' | 'cross-platform') ?? 'platform',
-    transports: response.getTransports?.() as AuthenticatorTransport[] | undefined,
+    ...(response.getTransports ? { transports: response.getTransports() as AuthenticatorTransport[] } : {}),
     counter: 0,
     createdAt: Date.now(),
   };
@@ -211,14 +211,18 @@ async function getWebAuthnAssertion(
   challenge: Uint8Array,
 ): Promise<PasskeyCredential> {
   const publicKeyOptions: PublicKeyCredentialRequestOptions = {
-    challenge,
+    challenge: new Uint8Array(challenge),
     rpId: window.location.hostname,
     userVerification: options.userVerification ?? 'required',
-    allowCredentials: options.allowCredentials?.map((c) => ({
-      id: c.id,
-      type: 'public-key',
-      transports: c.transports,
-    })),
+    ...(options.allowCredentials
+      ? {
+          allowCredentials: options.allowCredentials.map((c) => ({
+            id: new Uint8Array(c.id),
+            type: 'public-key' as const,
+            ...(c.transports ? { transports: c.transports } : {}),
+          })),
+        }
+      : {}),
     timeout: 60000,
   };
 
@@ -253,7 +257,7 @@ async function getWebAuthnAssertion(
 /**
  * Fetches a fresh registration challenge from the Soroban contract.
  */
-async function fetchRegistrationChallenge(config: SDKConfig): Promise<Uint8Array> {
+async function fetchRegistrationChallenge(_config: SDKConfig): Promise<Uint8Array> {
   // In production: call contract `get_registration_challenge` method
   // For now, generate a cryptographically random challenge
   const challenge = new Uint8Array(32);
@@ -264,7 +268,7 @@ async function fetchRegistrationChallenge(config: SDKConfig): Promise<Uint8Array
 /**
  * Fetches a fresh authentication challenge from the Soroban contract.
  */
-async function fetchAuthChallenge(config: SDKConfig): Promise<Uint8Array> {
+async function fetchAuthChallenge(_config: SDKConfig): Promise<Uint8Array> {
   const challenge = new Uint8Array(32);
   crypto.getRandomValues(challenge);
   return challenge;
@@ -337,8 +341,8 @@ async function callRegisterOnChain(
  * Calls the Soroban SmartWallet contract to verify an assertion on-chain.
  */
 async function callVerifyOnChain(
-  assertion: PasskeyCredential,
-  config: SDKConfig,
+  _assertion: PasskeyCredential,
+  _config: SDKConfig,
 ): Promise<ContractAuthResult> {
   // TODO: Implement full Soroban contract verification call
   // This mirrors the register flow but calls `verify_passkey`
@@ -353,7 +357,7 @@ async function callVerifyOnChain(
  */
 async function fetchAccountFromContract(
   address: string,
-  config: SDKConfig,
+  _config: SDKConfig,
 ): Promise<WalletAccount> {
   // TODO: Call contract `get_account` and decode the return value
   return {
@@ -382,7 +386,7 @@ function getRpcUrl(network: string): string {
     testnet: 'https://soroban-testnet.stellar.org',
     futurenet: 'https://rpc-futurenet.stellar.org',
   };
-  return urls[network] ?? urls.testnet;
+  return urls[network] ?? 'https://soroban-testnet.stellar.org';
 }
 
 function getNetworkPassphrase(network: string): string {
