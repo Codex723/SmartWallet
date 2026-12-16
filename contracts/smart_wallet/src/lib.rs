@@ -1,5 +1,5 @@
 // contracts/smart_wallet/src/lib.rs
-// Soroban SmartWallet Contract — Passkey + Social Recovery
+// Soroban SmartWallet Contract: Passkey + Social Recovery
 
 #![no_std]
 
@@ -210,7 +210,7 @@ impl SmartWalletContract {
 
         // Verify the provided hash matches the stored hash
         if &google_sub_hash != stored_hash {
-            panic!("Google sub hash mismatch — recovery denied");
+            panic!("Google sub hash mismatch: recovery denied");
         }
 
         // Authorize the new key
@@ -348,6 +348,6 @@ fn derive_owner_key(_env: &Env, _public_key: &BytesN<65>) -> BytesN<32> {
 }
 
 fn string_from_bytes(_env: &Env, _bytes: &BytesN<65>) -> String {
-    // Placeholder — in production derive address from key
+    // Placeholder: in production derive address from key
     String::from_str(_env, "GNEW_ADDRESS_PLACEHOLDER")
 }
