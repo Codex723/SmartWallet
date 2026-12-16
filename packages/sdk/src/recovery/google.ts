@@ -12,7 +12,6 @@ import {
   GoogleIdTokenPayload,
   GoogleRecoveryOptions,
   GuardianRecoveryOptions,
-  RecoveryOptions,
   RecoveryResult,
   SDKConfig,
   SorobanWalletError,
@@ -23,8 +22,7 @@ import {
 // Google OAuth Sign-In
 // ─────────────────────────────────────────────
 
-const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
-const GOOGLE_CERTS_ENDPOINT = 'https://www.googleapis.com/oauth2/v3/certs';
+// NOTE: Google JWT signature/expiry verification is not implemented (see README warning).
 
 /**
  * Initiates Google OAuth 2.0 sign-in flow.
@@ -233,19 +231,19 @@ export async function recoverWithGuardians(
     config,
   });
 
+  if (!txHash) {
+    return { success: false, error: 'Guardian recovery contract call failed.' };
+  }
   return {
-    success: !!txHash,
-    txHash: txHash ?? undefined,
-    account: txHash
-      ? {
-          address: walletAddress,
-          username: walletAddress,
-          displayName: 'Recovered Wallet',
-          authMethod: 'guardian',
-          createdAt: Date.now(),
-        }
-      : undefined,
-    error: !txHash ? 'Guardian recovery contract call failed.' : undefined,
+    success: true,
+    txHash,
+    account: {
+      address: walletAddress,
+      username: walletAddress,
+      displayName: 'Recovered Wallet',
+      authMethod: 'guardian',
+      createdAt: Date.now(),
+    },
   };
 }
 
@@ -329,7 +327,7 @@ interface GuardianRecoveryContractArgs {
 }
 
 async function callGuardianRecoveryContract(
-  args: GuardianRecoveryContractArgs,
+  _args: GuardianRecoveryContractArgs,
 ): Promise<string | null> {
   // TODO: Full implementation mirroring callSocialRecoveryContract
   // Calls contract `recover_with_guardians` with signature array
@@ -426,7 +424,9 @@ function decodeIdTokenPayload(idToken: string): GoogleIdTokenPayload {
   if (parts.length !== 3) {
     throw new Error('Invalid JWT format');
   }
-  const payloadBase64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  const payloadPart = parts[1];
+  if (!payloadPart) throw new Error('Invalid JWT format');
+  const payloadBase64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
   const payloadJson = atob(payloadBase64);
   return JSON.parse(payloadJson) as GoogleIdTokenPayload;
 }
@@ -459,7 +459,7 @@ function getRpcUrl(network: string): string {
     testnet: 'https://soroban-testnet.stellar.org',
     futurenet: 'https://rpc-futurenet.stellar.org',
   };
-  return urls[network] ?? urls.testnet;
+  return urls[network] ?? 'https://soroban-testnet.stellar.org';
 }
 
 function getNetworkPassphrase(network: string): string {
