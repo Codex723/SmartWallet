@@ -1,6 +1,6 @@
 /**
  * @module types
- * Soroban Smart Wallet SDK — Complete TypeScript Type Definitions
+ * Soroban Smart Wallet SDK: Complete TypeScript Type Definitions
  *
  * Good First Issue: Add TypeScript type definitions for wallet auth methods
  * See: https://github.com/your-org/soroban-smart-wallet-sdk/issues/1
