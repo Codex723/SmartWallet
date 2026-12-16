@@ -47,7 +47,7 @@ export class SorobanWalletSDK {
 
     isPasskeySupported,
 
-    signTransaction: async (options: SignTransactionOptions): Promise<SignedTransaction> => {
+    signTransaction: async (_options: SignTransactionOptions): Promise<SignedTransaction> => {
       // TODO: Sign using stored credential
       throw new SorobanWalletError('CONTRACT_CALL_FAILED', 'signTransaction not yet implemented');
     },
