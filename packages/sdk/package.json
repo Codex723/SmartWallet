@@ -1,7 +1,7 @@
 {
   "name": "@soroban-wallet/sdk",
   "version": "0.1.0",
-  "description": "Open-source SDK for Soroban Smart Wallet — passkey auth, social sign-in, key recovery",
+  "description": "Open-source SDK for Soroban Smart Wallet: passkey auth, social sign-in, key recovery",
   "main": "dist/index.js",
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
