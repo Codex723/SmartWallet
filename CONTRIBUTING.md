@@ -1,6 +1,6 @@
 # Contributing to Soroban Smart Wallet SDK
 
-Thank you for your interest in contributing! This project is part of the **[Drips Wave Program](https://drips.network/wave)** — a monthly bounty cycle for open-source Stellar ecosystem projects. Contributions may earn rewards.
+Thank you for your interest in contributing! This project is part of the **[Drips Wave Program](https://drips.network/wave)**: a monthly bounty cycle for open-source Stellar ecosystem projects. Contributions may earn rewards.
 
 ---
 

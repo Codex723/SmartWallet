@@ -1,133 +1,79 @@
 # Soroban Smart Wallet SDK
 
-> **EXPERIMENTAL — NOT PRODUCTION, NOT SAFE FOR REAL FUNDS, DO NOT DEPLOY.**
-> This is an unfinished learning/prototype codebase. It has not been security
-> audited, and security-critical verification is missing:
+> **EXPERIMENTAL, NOT PRODUCTION, NOT SAFE FOR REAL FUNDS, DO NOT DEPLOY.**
+> This is an unfinished, unaudited prototype. The Rust contract is unsafe:
 >
-> - The Rust WebAuthn/P-256 (ES256) verification helper is a TODO and
->   currently returns `true` without verifying a signature.
-> - Guardian recovery counts listed guardians without verifying their
->   ed25519 signatures, and duplicate entries are not rejected in that count.
-> - The Google ID-token helper decodes the payload and checks audience and
->   issuer only; it does not verify the JWT signature or expiry.
-> - The SDK contract-verification stub returns success with a placeholder
->   address, and guardian recovery returns a mock transaction hash.
-> - SDK transaction signing throws "not yet implemented"; Soroban contract
->   verification, `get_account` decoding, and full social recovery are TODOs.
-> - Owner-key derivation and address derivation in the contract are
->   placeholders. The React example has no `package.json`, and the docs and
->   npm package linked below are not verified as published.
+> - Its WebAuthn/P-256 (ES256) helper returns `true` without verifying a
+>   signature, and there is no `__check_auth`.
+> - Guardian recovery counts listed guardians without verifying Ed25519
+>   signatures and without rejecting duplicate entries.
+> - Google recovery compares a caller supplied sub hash without verifying a
+>   token. The SDK never verifies a Google JWT signature either.
+> - Owner key derivation returns zeroes and address derivation is a
+>   placeholder string.
+> - The contract has not been compiled or tested in this pass (no Cargo
+>   toolchain or registry cache was available offline, and there is no
+>   Cargo lockfile), let alone deployed or independently reviewed.
 >
-> Nothing here should be presented as a finished wallet. Real completion
-> needs correct cryptographic verification, replay/duplicate protection,
-> contract and SDK tests against testnet, and an independent security review.
+> Because of that, every SDK path that used to fake success is disabled and
+> throws: on chain passkey registration and login, account lookup,
+> transaction signing, Google sign in, and Google and guardian recovery
+> execution. No wallet address, account, signature or transaction hash is
+> invented. The SDK is testnet only and requires a contract id with a valid
+> StrKey checksum, which proves well formed text only, not that a contract
+> exists or is owned by anyone.
+>
+> There is no complete UI, no database, and no preview. The React example
+> is a single `src/App.tsx` with no `package.json`, wired to the disabled
+> paths above. Counter and nonce stores are in memory only: they reset on
+> restart and are not shared between instances, so durable replay
+> protection needs a real database or a reviewed contract. Nothing here is
+> a finished wallet, and no real funds should ever touch it.
 
+## What does work, locally only
 
-> Open-source TypeScript + Rust SDK for integrating Soroban smart wallet features into Stellar dApps — passkey auth, social sign-in, and key recovery.
+Offline TypeScript checks in `packages/sdk/src/security/`, covered by the
+SDK tests. They move nothing and change no account:
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm version](https://badge.fury.io/js/%40soroban-wallet%2Fsdk.svg)](https://badge.fury.io/js/%40soroban-wallet%2Fsdk)
-[![Stellar](https://img.shields.io/badge/Built%20on-Stellar-blue)](https://stellar.org)
-[![Soroban](https://img.shields.io/badge/Smart%20Contracts-Soroban-purple)](https://stellar.org/soroban)
+- Stellar StrKey checksum validation for contract ids.
+- WebAuthn assertion verification: client data, origin, relying party,
+  user presence and verification flags, and the P-256 signature itself,
+  plus a testnet challenge bound to the transaction bytes (at most 64 KiB
+  of canonical base64; the XDR itself is not parsed, attestation is none).
+- Guardian approval verification: real Ed25519 signatures over a domain
+  separated, expiring request, distinct registered guardians only, at most
+  32 guardians or approvals, optional single use nonce claim.
+- Atomic counter and nonce store interfaces with in memory implementations
+  for local tests.
 
----
+## Layout
 
-## ✨ Intended features (not all implemented — see warning above)
+- `packages/sdk/`: TypeScript SDK and tests.
+- `contracts/smart_wallet/`: unsafe Rust prototype described above.
+- `examples/react-demo/src/App.tsx`: incomplete example, not runnable as
+  shipped.
 
-- 🔑 **Passkey Authentication** — WebAuthn-based biometric login tied to Soroban smart contracts
-- 🔗 **Social Sign-In** — Google OAuth 2.0 key recovery flow
-- 🛡️ **Key Recovery** — Multi-path recovery: social, backup phrase, guardian-based
-- 📦 **TypeScript-First** — Fully typed SDK with comprehensive type definitions
-- ⚙️ **Soroban Contracts** — Experimental, unaudited Rust contract prototype (verification TODOs above)
-- 🌐 **Framework Agnostic** — Works with React, Vue, Svelte, or vanilla JS
+Earlier versions of this README linked docs pages, modules and an npm
+package that are not in this repo and not verified as published. Those
+claims are removed.
 
----
+## Checks
 
-## 📦 Installation
+From the repo root, with dependencies already installed: `npm run
+typecheck`, `npm run lint`, `npm test`, `npm run build`. These cover the
+TypeScript SDK only, not the Rust contract or the React example.
 
-```bash
-npm install @soroban-wallet/sdk
-# or
-yarn add @soroban-wallet/sdk
-# or
-pnpm add @soroban-wallet/sdk
-```
+## What real completion needs
 
----
+A reviewed contract with correct cryptographic verification and
+`__check_auth`, durable replay state, a real authenticator test, contract
+and SDK tests against testnet, a complete UI and database where needed,
+and an independent security review before any value use.
 
-## 🚀 Quick Start
+## Contributing
 
-```typescript
-import { SorobanWalletSDK } from '@soroban-wallet/sdk';
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-const sdk = new SorobanWalletSDK({
-  network: 'testnet', // 'mainnet' | 'testnet' | 'futurenet'
-  contractId: 'YOUR_DEPLOYED_CONTRACT_ID',
-});
+## License
 
-// Register with passkey
-const wallet = await sdk.auth.registerWithPasskey({
-  username: 'alice@example.com',
-  displayName: 'Alice',
-});
-
-// Sign a transaction
-const signedTx = await sdk.auth.signTransaction(transaction, wallet.credential);
-
-// Recover account via Google
-const recovered = await sdk.recovery.recoverWithGoogle({
-  idToken: googleIdToken,
-  walletAddress: 'GXXXXXXX...',
-});
-```
-
----
-
-## 📚 Documentation
-
-| Section | Description |
-|---------|-------------|
-| [Authentication](./docs/auth.md) | Passkey & WebAuthn setup |
-| [Key Recovery](./docs/recovery.md) | Social & guardian recovery |
-| [Contracts](./docs/contracts.md) | Deploying the Soroban contracts |
-| [TypeScript Types](./docs/types.md) | Full type reference |
-| [Examples](./examples/) | React demo app |
-
----
-
-## 🏗️ Architecture
-
-```
-soroban-smart-wallet-sdk/
-├── packages/
-│   └── sdk/                    # TypeScript SDK
-│       └── src/
-│           ├── auth/           # Passkey + WebAuthn auth
-│           ├── recovery/       # Key recovery flows
-│           ├── types/          # All TypeScript types
-│           └── utils/          # Stellar/Soroban helpers
-├── contracts/
-│   └── smart_wallet/           # Rust Soroban contract
-│       └── src/
-│           ├── lib.rs          # Contract entry point
-│           ├── auth.rs         # Auth logic
-│           └── recovery.rs     # Recovery logic
-├── examples/
-│   └── react-demo/             # React integration demo
-└── docs/                       # Full documentation
-```
-
----
-
-
-## 🤝 Contributing
-
-We welcome contributors of all experience levels! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
-This project is part of the **Stellar Wave Program** on Drips. Fix issues, merge PRs, and earn rewards.
-
----
-
-## 📄 License
-
-MIT © Soroban Smart Wallet SDK Contributors
+MIT, Soroban Smart Wallet SDK Contributors
