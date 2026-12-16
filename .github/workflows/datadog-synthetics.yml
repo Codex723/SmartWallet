@@ -13,11 +13,9 @@
 
 name: Run Datadog Synthetic tests
 
+# Manual only: this template needs Datadog secrets that are not configured.
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
