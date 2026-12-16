@@ -1,5 +1,5 @@
 /**
- * React Demo — Soroban Smart Wallet SDK
+ * React Demo: Soroban Smart Wallet SDK
  * Shows: Passkey registration, login, and Google recovery
  */
 
@@ -149,7 +149,7 @@ function HomeScreen({ onRegister, onLogin, onRecover }: {
   return (
     <div style={styles.card}>
       <h2>Welcome</h2>
-      <p>Sign in with your device's biometrics — no seed phrase needed.</p>
+      <p>Sign in with your device's biometrics: no seed phrase needed.</p>
       <button style={styles.btnPrimary} onClick={onRegister}>Create Wallet</button>
       <button style={styles.btnSecondary} onClick={onLogin}>Sign In with Passkey</button>
       <button style={styles.btnGhost} onClick={onRecover}>Recover with Google</button>
